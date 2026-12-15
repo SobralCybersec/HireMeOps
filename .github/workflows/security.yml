@@ -40,8 +40,8 @@ jobs:
           fetch-depth: 0 # full history — gitleaks scans every commit
       # No GITLEAKS_LICENSE needed for a personal-account repo.
       - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 
   # cargo-audit was removed — it's redundant with cargo-deny below (same RustSec
