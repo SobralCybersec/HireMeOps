@@ -349,14 +349,14 @@ fn save(doc: &mut Document) -> Result<Vec<u8>, String> {
 
 fn info_dict(meta: &CvMetadata) -> Dictionary {
     let mut d = Dictionary::new();
-    d.set("Title", lit(&meta.title));
-    d.set("Author", lit(&meta.author));
-    d.set("Subject", lit(&meta.subject));
-    d.set("Keywords", lit(&meta.keywords));
-    d.set("Category", lit(&meta.category));
-    d.set("Description", lit(&meta.description));
-    d.set("Creator", lit(&meta.author));
-    d.set("Producer", lit(&meta.author));
+    d.set("Title", lopdf::text_string(&meta.title));
+    d.set("Author", lopdf::text_string(&meta.author));
+    d.set("Subject", lopdf::text_string(&meta.subject));
+    d.set("Keywords", lopdf::text_string(&meta.keywords));
+    d.set("Category", lopdf::text_string(&meta.category));
+    d.set("Description", lopdf::text_string(&meta.description));
+    d.set("Creator", lopdf::text_string(&meta.author));
+    d.set("Producer", lopdf::text_string(&meta.author));
     d
 }
 
@@ -722,7 +722,9 @@ mod tests {
 
     #[test]
     fn embed_metadata_preserves_pages_and_tags_info() {
-        let cv = sample();
+        let mut cv = sample();
+        cv.name = "João — 李".into();
+        cv.summary = "Engenharia e automação — operações".into();
         let meta = cv.cv_metadata();
         let base = build_pdf(&cv, &meta).expect("build");
         let tagged = embed_metadata(&base, &meta).expect("embed");
@@ -736,9 +738,15 @@ mod tests {
             _ => panic!("no info"),
         };
         let info = doc.get_object(info_id).unwrap().as_dict().unwrap();
+        for key in [b"Author".as_slice(), b"Creator", b"Producer"] {
+            assert_eq!(
+                lopdf::decode_text_string(info.get(key).unwrap()).unwrap(),
+                meta.author,
+            );
+        }
         assert_eq!(
-            info.get(b"Author").unwrap().as_str().unwrap(),
-            meta.author.as_bytes()
+            lopdf::decode_text_string(info.get(b"Description").unwrap()).unwrap(),
+            meta.description,
         );
     }
 
